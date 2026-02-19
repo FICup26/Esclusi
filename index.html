@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore TikTok OUT GIORNATA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,700;0,900;1,700;1,900&display=swap');
+        
+        body { font-family: 'Barlow', sans-serif; }
+        .tiktok-container {
+            width: 1080px;
+            height: 1920px; /* Formato TikTok/Reels 9:16 */
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+            color: #000000;
+            flex-shrink: 0;
+        }
+        .header-font { font-family: 'Archivo Black', sans-serif; }
+        .row-even { background: #f9f9f9; }
+        
+        /* Stili dinamici per i motivi */
+        .motivo-accent-red { color: #e11d48; font-weight: 800; }
+        .motivo-accent-yellow { color: #d97706; font-weight: 800; }
+        
+        .status-tag {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .status-indisponibile { background: #000; color: #fff; }
+        .status-in-dubbio { background: #ffd700; color: #000; }
+        .status-stagione-finita { background: #ff0000; color: #fff; }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen p-4 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Pannello Input -->
+        <div class="bg-white p-6 rounded-2xl shadow-xl space-y-6">
+            <div>
+                <h2 class="text-xl font-black mb-2 uppercase italic text-gray-800">1. Importazione Massiva</h2>
+                <p class="text-sm text-gray-500 mb-2">Incolla qui il testo (es: VeronaOrbanSqualificaIndisponibile...)</p>
+                <textarea id="bulkImport" class="w-full h-48 p-4 border-2 border-gray-100 rounded-xl font-mono text-sm focus:border-blue-500 outline-none" placeholder="Incolla i dati qui..."></textarea>
+                <button id="processImport" class="mt-2 w-full bg-black text-white py-3 rounded-xl font-bold hover:bg-gray-800 transition">CARICA DATI</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase">Titolo</label>
+                    <input type="text" id="inputTitle" value="OUT GIORNATA 25" class="w-full border-b-2 border-gray-200 p-2 font-black">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase">Colore Motivo</label>
+                    <select id="accentTheme" class="w-full border-b-2 border-gray-200 p-2 font-bold">
+                        <option value="red">Rosso (Aggressivo)</option>
+                        <option value="yellow">Giallo (Attenzione)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button id="downloadBtn" class="flex-1 bg-blue-600 text-white py-4 rounded-xl font-black uppercase tracking-widest hover:bg-blue-700 transition">Scarica Immagine 9:16</button>
+            </div>
+        </div>
+
+        <!-- Preview TikTok -->
+        <div class="flex flex-col items-center">
+            <div id="captureArea" class="tiktok-container shadow-2xl origin-top scale-[0.35]">
+                <!-- Header -->
+                <div class="pt-24 px-12">
+                    <div class="inline-block bg-black text-white px-6 py-2 text-3xl font-black italic mb-4">SERIE A</div>
+                    <h1 id="previewTitle" class="header-font text-[120px] leading-[0.85] tracking-tighter uppercase mb-2">
+                        OUT GIORNATA 25
+                    </h1>
+                    <div class="h-4 w-40 bg-red-600 mb-12"></div>
+                </div>
+
+                <!-- Lista Giocatori -->
+                <div class="px-12 flex-1">
+                    <div id="previewList" class="space-y-4">
+                        <!-- Righe generate -->
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="p-20 mt-auto bg-black text-white flex justify-between items-center">
+                    <div>
+                        <p class="text-5xl font-black italic tracking-tighter">REPORT MEDICO</p>
+                        <p class="text-xl opacity-60 font-bold uppercase tracking-widest">Aggiornato @FootStats</p>
+                    </div>
+                    <div class="border-4 border-white p-4">
+                        <span class="text-4xl font-black uppercase">25ª</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let players = [];
+
+        function parseData(text) {
+            // Logica di parsing basata sul formato incollato (SquadraGiocatoreMotivoStato)
+            // Questo è un parsing euristico poiché non ci sono separatori chiari nel tuo esempio.
+            // Cerchiamo di identificare le parole chiave comuni per separare.
+            const stati = ["Indisponibile", "In dubbio", "Stagione finita", "Recuperabile"];
+            const lines = text.split('\n').filter(l => l.trim() !== "");
+            
+            let results = [];
+            
+            lines.forEach(line => {
+                let foundStatus = stati.find(s => line.includes(s));
+                if (foundStatus) {
+                    let parts = line.split(foundStatus);
+                    let info = parts[0]; // Qui abbiamo SquadraGiocatoreMotivo
+                    
+                    // Tentativo di separazione grossolana (Squadra è solitamente la prima parola maiuscola)
+                    // Per semplicità e precisione, l'utente può anche incollare righe pulite.
+                    // Se non riusciamo a separare perfettamente Squadra/Giocatore, li mettiamo insieme o usiamo placeholder
+                    results.push({
+                        full: info,
+                        status: foundStatus
+                    });
+                }
+            });
+            return results;
+        }
+
+        function renderPreview() {
+            const title = document.getElementById('inputTitle').value;
+            const theme = document.getElementById('accentTheme').value;
+            document.getElementById('previewTitle').innerText = title;
+
+            const list = document.getElementById('previewList');
+            list.innerHTML = '';
+
+            players.forEach((p, i) => {
+                const div = document.createElement('div');
+                div.className = `flex flex-col py-6 border-b-2 border-gray-100 ${i % 2 === 0 ? '' : ''}`;
+                
+                const statusClass = p.status.toLowerCase().replace(/\s+/g, '-');
+                const accentClass = theme === 'red' ? 'motivo-accent-red' : 'motivo-accent-yellow';
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-end mb-2">
+                        <div class="text-5xl font-black uppercase tracking-tighter">${p.full}</div>
+                        <div class="status-tag status-${statusClass}">${p.status}</div>
+                    </div>
+                    <div class="text-3xl italic opacity-80 ${accentClass}">Aggiornamento Medico Serie A</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        document.getElementById('processImport').addEventListener('click', () => {
+            const raw = document.getElementById('bulkImport').value;
+            // Esempio semplificato: se incolla i dati come forniti nel prompt, cerchiamo di dividerli.
+            // Dato che i nomi sono attaccati, l'importazione lavora sulla riga intera.
+            const lines = raw.split('\n').filter(l => l.trim() !== "");
+            players = lines.map(line => {
+                const statusKeywords = ["Indisponibile", "In dubbio", "Stagione finita", "Recuperabile"];
+                let foundStatus = statusKeywords.find(s => line.includes(s)) || "Indisponibile";
+                let namePart = line.replace(foundStatus, "");
+                return { full: namePart, status: foundStatus };
+            });
+            renderPreview();
+        });
+
+        document.getElementById('inputTitle').addEventListener('input', renderPreview);
+        document.getElementById('accentTheme').addEventListener('change', renderPreview);
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const btn = document.getElementById('downloadBtn');
+            btn.innerText = "GENERAZIONE...";
+            
+            const capture = document.getElementById('captureArea');
+            const originalTransform = capture.style.transform;
+            capture.style.transform = 'none';
+
+            html2canvas(capture, {
+                width: 1080,
+                height: 1920,
+                scale: 1,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `TikTok_Out_${new Date().getTime()}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                capture.style.transform = originalTransform;
+                btn.innerText = "SCARICA IMMAGINE 9:16";
+            });
+        });
+
+        // Dati iniziali di esempio
+        players = [
+            { full: "Inter - Barella (Squalifica)", status: "Indisponibile" },
+            { full: "Milan - Gimenez (Caviglia)", status: "Indisponibile" },
+            { full: "Napoli - McTominay (Gluteo)", status: "In dubbio" },
+            { full: "Juve - Vlahovic (Adduttore)", status: "Indisponibile" }
+        ];
+        renderPreview();
+    </script>
+</body>
+</html>
+
