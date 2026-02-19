@@ -3,144 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Serie A Out - Fix Nomi e Squadre</title>
+    <title>Serie A Out - GitHub Optimized</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@900&display=swap');
         
+        body { background: #0f172a; font-family: 'Inter', sans-serif; }
+
+        /* Area di cattura reale (Nascosta) */
         .capture-area {
             width: 1080px;
             height: 1920px;
             background: #ffffff;
             position: absolute;
             left: -9999px;
-            top: 0;
             display: flex;
             flex-direction: column;
-            color: #000000;
+            color: #000;
         }
 
-        .preview-container {
+        /* Layout Anteprime */
+        .preview-grid {
             display: flex;
-            gap: 20px;
+            gap: 15px;
             overflow-x: auto;
-            padding: 20px;
-            background: #1e293b;
-            border-radius: 12px;
-            min-height: 500px;
+            padding: 10px;
+            min-height: 400px;
         }
 
-        .preview-box {
-            width: 260px;
-            height: 462px;
+        .preview-card {
+            width: 220px;
+            height: 391px;
             background: #fff;
-            flex-shrink: 0;
             border-radius: 8px;
             overflow: hidden;
+            flex-shrink: 0;
             border: 2px solid #334155;
+            position: relative;
         }
 
-        .scaled-content {
-            transform: scale(0.24);
+        .scaled {
+            transform: scale(0.203);
             transform-origin: top left;
             width: 1080px;
             height: 1920px;
             display: flex;
             flex-direction: column;
-            background: white;
         }
 
-        /* Nuova Griglia con Flexbox per massima compatibilità */
-        .main-content {
-            padding: 20px 60px;
-            flex-grow: 1;
-            display: flex;
-            flex-wrap: wrap;
+        /* Stile Contenuto */
+        .header-box { padding: 40px 60px; }
+        .main-list { 
+            padding: 0 60px; 
+            flex-grow: 1; 
+            display: flex; 
+            flex-wrap: wrap; 
             align-content: flex-start;
-            gap: 40px 60px;
+            gap: 30px 50px;
         }
-
-        .team-block {
-            width: 440px; /* Circa metà larghezza meno il gap */
-            display: flex;
-            flex-direction: column;
+        .team-box { width: 450px; margin-bottom: 5px; }
+        .team-bar { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            border-bottom: 5px solid #000; 
+            padding-bottom: 5px;
             margin-bottom: 10px;
         }
+        .logo-img { width: 65px; height: 65px; object-fit: contain; }
+        .player-txt { font-size: 28px; font-weight: 900; text-transform: uppercase; margin-bottom: 4px; }
 
-        .team-header {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            border-bottom: 6px solid #000;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
-        }
-
-        .team-logo {
-            width: 70px;
-            height: 70px;
-            object-fit: contain;
-        }
-
-        .team-label {
-            font-family: 'Archivo Black', sans-serif;
-            font-size: 32px;
-            color: #000;
-            text-transform: uppercase;
-        }
-
-        .player-list {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .player-name {
-            font-family: 'Inter', sans-serif;
-            font-size: 28px;
-            font-weight: 900;
-            color: #000;
-            text-transform: uppercase;
-            line-height: 1.2;
-        }
-
-        .footer-banner {
+        /* Footer */
+        .black-footer {
             background: #000;
             color: #fff;
-            padding: 60px;
+            padding: 50px 60px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-top: auto;
         }
-
-        .header-section {
-            padding: 40px 60px 20px 60px;
-        }
     </style>
 </head>
-<body class="bg-slate-900 text-white p-6">
+<body class="p-4 md:p-8">
 
     <div class="max-w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700">
-            <h2 class="font-black mb-4 text-orange-400 uppercase italic">Fix Layout & Nomi</h2>
-            <textarea id="bulkImport" class="w-full h-80 p-3 bg-slate-950 border border-slate-700 rounded-xl text-[11px] mb-4 outline-none text-white font-mono" placeholder="Incolla le 4 colonne di Excel..."></textarea>
-            <input type="text" id="inputTitle" value="OUT GIORNATA 25" class="w-full bg-slate-950 border-b-2 border-orange-500 p-2 mb-6 font-bold text-white uppercase outline-none">
-            <button id="processBtn" class="w-full bg-orange-600 py-4 rounded-xl font-black uppercase hover:bg-orange-500 transition-all shadow-lg">Genera Pagine</button>
-            <div id="downloadButtons" class="mt-6 space-y-2"></div>
+        <div class="bg-slate-800 p-6 rounded-2xl shadow-2xl border border-slate-700">
+            <h1 class="text-white font-black italic text-xl mb-6">OUT GIORNATA PRO</h1>
+            
+            <textarea id="dataInput" class="w-full h-72 bg-slate-900 text-white p-3 rounded-lg text-[10px] mb-4 outline-none border border-slate-700 focus:border-blue-500" placeholder="Incolla qui..."></textarea>
+            
+            <input type="text" id="titolo" value="OUT GIORNATA 25" class="w-full bg-slate-900 text-white p-3 rounded-lg font-bold mb-6 border border-slate-700">
+            
+            <button id="genBtn" class="w-full bg-blue-600 py-4 rounded-xl font-black text-white uppercase hover:bg-blue-500 transition-all mb-4">Genera Grafiche</button>
+            
+            <div id="btnContainer" class="grid grid-cols-1 gap-2"></div>
         </div>
 
         <div class="lg:col-span-3">
-            <h3 class="text-xs font-black mb-4 text-slate-500 uppercase tracking-widest">Anteprima Grafiche</h3>
-            <div id="previews" class="preview-container"></div>
+            <h2 class="text-slate-500 font-bold uppercase text-xs mb-4 tracking-widest">Anteprime Veloci</h2>
+            <div id="previewArea" class="preview-grid"></div>
         </div>
     </div>
 
-    <div id="captureContainer"></div>
+    <div id="renderZone"></div>
 
     <script>
-        const teamLogos = {
+        const LOGOS = {
             "ATALANTA":"https://i.ibb.co/HLfTYZx7/Logo-Atalanta-Bergamo-svg.png", "BOLOGNA":"https://i.ibb.co/jkM5SPbz/Bologna-F-C-1909-logo-svg.png",
             "CAGLIARI":"https://i.ibb.co/MDpds1V1/cagliari-calcio-logo-png-seeklogo-315166-3.png", "COMO":"https://i.ibb.co/qYhwMQzH/Logo-Como-1907-2019.png",
             "CREMONESE":"https://i.ibb.co/mCKdTQkH/Unione-Sportiva-Cremonese-logo-svg-1.png", "FIORENTINA":"https://i.ibb.co/4gZ5jDc5/ACF-Fiorentina-logo-Italy-2022-svg.png",
@@ -153,139 +123,104 @@
             "UDINESE":"https://i.ibb.co/5xhRTYmp/Logo-Udinese-Calcio-svg.png", "VERONA":"https://i.ibb.co/k6yWJsZf/Hellas-Verona-FC-logo-2020-svg.png"
         };
 
-        function createPageHTML(type, color, groups, title, pageNum) {
-            let label = pageNum ? `${type} - PARTE ${pageNum}` : type;
-            let blocksHTML = '';
-            
-            for (const [team, players] of Object.entries(groups)) {
-                blocksHTML += `
-                    <div class="team-block">
-                        <div class="team-header" style="border-color:${color}">
-                            <img src="${teamLogos[team] || ''}" class="team-logo">
-                            <span class="team-label">${team}</span>
-                        </div>
-                        <div class="player-list">
-                            ${players.map(p => `<div class="player-name">${p}</div>`).join('')}
-                        </div>
-                    </div>`;
+        function getHTML(cat, color, teamsData, title, pNum) {
+            let blocks = "";
+            for (const [team, players] of Object.entries(teamsData)) {
+                blocks += `
+                <div class="team-box">
+                    <div class="team-bar" style="border-color:${color}">
+                        <img src="${LOGOS[team] || ''}" class="logo-img">
+                        <span style="font-family:'Archivo Black'; font-size:30px; text-transform:uppercase;">${team}</span>
+                    </div>
+                    ${players.map(p => `<div class="player-txt">${p}</div>`).join('')}
+                </div>`;
             }
 
             return `
-                <div class="header-section">
-                    <div class="inline-block px-8 py-3 text-4xl font-black italic mb-6" style="background:${color}; color:#fff">
-                        ${label}
+                <div class="header-box">
+                    <div style="background:${color}; color:#fff; display:inline-block; padding:10px 30px; font-weight:900; font-style:italic; font-size:40px; margin-bottom:20px;">
+                        ${cat} ${pNum ? 'P.'+pNum : ''}
                     </div>
-                    <h1 style="font-family:'Archivo Black'; font-size:110px; line-height:0.85; text-transform:uppercase; color:#000;">${title}</h1>
+                    <h1 style="font-family:'Archivo Black'; font-size:110px; line-height:0.85; margin:0; text-transform:uppercase;">${title}</h1>
                 </div>
-                <div class="main-content">${blocksHTML}</div>
-                <div class="footer-banner">
+                <div class="main-list">${blocks}</div>
+                <div class="black-footer">
                     <div>
-                        <p style="font-size:55px; font-weight:900; font-style:italic; line-height:1;">REPORT SERIE A</p>
-                        <p style="font-size:26px; font-weight:700; opacity:0.6; text-transform:uppercase;">Aggiornamento Ufficiale</p>
+                        <p style="font-size:55px; font-weight:900; font-style:italic; margin:0; line-height:1;">REPORT SERIE A</p>
+                        <p style="font-size:24px; font-weight:700; opacity:0.6; margin:0; text-transform:uppercase;">Aggiornamento Real Time</p>
                     </div>
-                    <p style="font-size:100px; font-weight:900;">${title.match(/\d+/)?.[0] || ''}ª</p>
+                    <p style="font-size:100px; font-weight:900; margin:0;">${title.match(/\d+/)?.[0] || ''}ª</p>
                 </div>`;
         }
 
-        function process() {
-            const rawData = document.getElementById('bulkImport').value.trim();
-            if(!rawData) return alert("Incolla dei dati prima!");
-            
-            const lines = rawData.split('\n').filter(l => l.trim().length > 5);
-            const title = document.getElementById('inputTitle').value;
-            const categories = { sq: {}, ind: {}, dub: {} };
+        document.getElementById('genBtn').onclick = () => {
+            const lines = document.getElementById('dataInput').value.trim().split('\n').filter(l => l.length > 5);
+            const title = document.getElementById('titolo').value;
+            const groups = { sq: {}, ind: {}, dub: {} };
 
             lines.forEach(line => {
-                const cols = line.split(/\t/); // Forza divisione per TAB (Excel)
-                if (cols.length < 2) return;
-                
-                const team = cols[0].trim().toUpperCase();
-                const name = cols[1].trim().toUpperCase();
-                const reason = (cols[2] || "").toLowerCase();
-                const status = (cols[3] || "").toLowerCase();
-
-                let key = 'ind';
-                if (reason.includes("squalifica")) key = 'sq';
-                else if (status.includes("dubbio") || reason.includes("dubbio") || status.includes("recuperabile")) key = 'dub';
-
-                if (!categories[key][team]) categories[key][team] = [];
-                categories[key][team].push(name);
+                const c = line.split(/\t/);
+                if (c.length < 2) return;
+                const team = c[0].trim().toUpperCase(), name = c[1].trim().toUpperCase(), reason = (c[2]||"").toLowerCase(), status = (c[3]||"").toLowerCase();
+                let k = 'ind';
+                if (reason.includes("squalifica")) k = 'sq';
+                else if (status.includes("dubbio") || reason.includes("dubbio")) k = 'dub';
+                if (!groups[k][team]) groups[k][team] = [];
+                groups[k][team].push(name);
             });
 
-            const captureContainer = document.getElementById('captureContainer');
-            const previewContainer = document.getElementById('previews');
-            const downloadButtons = document.getElementById('downloadButtons');
-            
-            captureContainer.innerHTML = '';
-            previewContainer.innerHTML = '';
-            downloadButtons.innerHTML = '';
+            const zone = document.getElementById('renderZone');
+            const prev = document.getElementById('previewArea');
+            const btns = document.getElementById('btnContainer');
+            zone.innerHTML = ''; prev.innerHTML = ''; btns.innerHTML = '';
 
-            const configs = [
-                { key: 'sq', type: 'SQUALIFICATI', color: '#dc2626' },
-                { key: 'ind', type: 'INDISPONIBILI', color: '#000000' },
-                { key: 'dub', type: 'IN DUBBIO', color: '#d97706' }
+            const config = [
+                { k: 'sq', t: 'SQUALIFICATI', c: '#ef4444' },
+                { k: 'ind', t: 'INDISPONIBILI', c: '#000000' },
+                { k: 'dub', t: 'IN DUBBIO', c: '#f59e0b' }
             ];
 
-            configs.forEach(conf => {
-                const sortedTeams = Object.keys(categories[conf.key]).sort();
-                if (sortedTeams.length === 0) return;
+            config.forEach(conf => {
+                const teams = Object.keys(groups[conf.k]).sort();
+                if (!teams.length) return;
 
-                // Massimo 8 squadre per pagina per evitare sovraffollamento
-                const teamsPerPage = 8;
-                for (let i = 0; i < sortedTeams.length; i += teamsPerPage) {
-                    const pageNum = Math.floor(i/teamsPerPage) + 1;
-                    const totalPages = Math.ceil(sortedTeams.length / teamsPerPage);
-                    const currentTeams = sortedTeams.slice(i, i + teamsPerPage);
-                    const pageGroups = {};
-                    currentTeams.forEach(t => pageGroups[t] = categories[conf.key][t]);
+                const limit = 8;
+                for (let i = 0; i < teams.length; i += limit) {
+                    const pNum = Math.floor(i/limit) + 1;
+                    const totalP = Math.ceil(teams.length / limit);
+                    const pTeams = teams.slice(i, i + limit);
+                    const pData = {}; pTeams.forEach(t => pData[t] = groups[conf.k][t]);
 
-                    const id = `page-${conf.key}-${pageNum}`;
-                    const label = totalPages > 1 ? pageNum : null;
-                    const html = createPageHTML(conf.type, conf.color, pageGroups, title, label);
-                    
-                    // Creazione elemento reale
+                    const id = `page-${conf.k}-${pNum}`;
+                    const html = getHTML(conf.t, conf.c, pData, title, totalP > 1 ? pNum : null);
+
                     const div = document.createElement('div');
-                    div.id = id;
-                    div.className = 'capture-area';
-                    div.innerHTML = html;
-                    captureContainer.appendChild(div);
+                    div.id = id; div.className = 'capture-area'; div.innerHTML = html;
+                    zone.appendChild(div);
 
-                    // Creazione Anteprima
                     const pDiv = document.createElement('div');
-                    pDiv.className = 'preview-box';
-                    pDiv.innerHTML = `<div class="scaled-content">${html}</div>`;
-                    previewContainer.appendChild(pDiv);
+                    pDiv.className = 'preview-card'; pDiv.innerHTML = `<div class="scaled">${html}</div>`;
+                    prev.appendChild(pDiv);
 
-                    // Pulsante Download
-                    const btn = document.createElement('button');
-                    btn.className = `w-full py-3 rounded-lg font-black text-[11px] text-white uppercase tracking-tighter`;
-                    btn.style.backgroundColor = conf.color === '#000000' ? '#334155' : conf.color;
-                    btn.innerText = `DOWNLOAD ${conf.type} ${label ? '#'+label : ''}`;
-                    btn.onclick = () => download(id, `${conf.type}_${pageNum}`);
-                    downloadButtons.appendChild(btn);
+                    const b = document.createElement('button');
+                    b.className = "w-full py-2 bg-slate-700 text-white rounded font-bold text-[10px] hover:bg-slate-600";
+                    b.innerText = `SCARICA ${conf.t} ${totalP > 1 ? pNum : ''}`;
+                    b.onclick = () => download(id, `${conf.t}_${pNum}`);
+                    btns.appendChild(b);
                 }
             });
-        }
+        };
 
-        async function download(id, filename) {
+        async function download(id, name) {
             const el = document.getElementById(id);
             el.style.left = "0";
-            // Aggiungiamo un piccolo delay per il rendering dei font
-            setTimeout(async () => {
-                const canvas = await html2canvas(el, { 
-                    scale: 2, 
-                    useCORS: true,
-                    backgroundColor: "#ffffff"
-                });
-                const link = document.createElement('a');
-                link.download = `${filename}.png`;
-                link.href = canvas.toDataURL("image/png");
-                link.click();
-                el.style.left = "-9999px";
-            }, 100);
+            const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+            const link = document.createElement('a');
+            link.download = `${name}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+            el.style.left = "-9999px";
         }
-
-        document.getElementById('processBtn').onclick = process;
     </script>
 </body>
 </html>
