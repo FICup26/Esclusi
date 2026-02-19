@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Serie A Out - GitHub Optimized</title>
+    <title>Serie A Out - Fix Proporzioni</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -11,7 +11,6 @@
         
         body { background: #0f172a; font-family: 'Inter', sans-serif; }
 
-        /* Area di cattura reale (Nascosta) */
         .capture-area {
             width: 1080px;
             height: 1920px;
@@ -23,7 +22,6 @@
             color: #000;
         }
 
-        /* Layout Anteprime */
         .preview-grid {
             display: flex;
             gap: 15px;
@@ -52,7 +50,6 @@
             flex-direction: column;
         }
 
-        /* Stile Contenuto */
         .header-box { padding: 40px 60px; }
         .main-list { 
             padding: 0 60px; 
@@ -63,6 +60,7 @@
             gap: 30px 50px;
         }
         .team-box { width: 450px; margin-bottom: 5px; }
+        
         .team-bar { 
             display: flex; 
             align-items: center; 
@@ -71,14 +69,24 @@
             padding-bottom: 5px;
             margin-bottom: 10px;
         }
-              .logo-img { 
-            width: 70px !important; 
-            height: 70px !important; 
-            /* Impedisce al logo di deformarsi */
-            object-fit: contain !important; 
-            object-position: center;
-            /* Evita che il contenitore fletta o schiacci l'immagine */
+
+        /* SCATOLA LOGO: Blocca la deformazione */
+        .logo-container {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto !important;
+            height: auto !important;
+            object-fit: contain !important;
             display: block;
         }
 
@@ -87,11 +95,9 @@
             font-weight: 900; 
             text-transform: uppercase; 
             margin-bottom: 4px;
-            /* Assicura che il testo non spinga via il logo */
             line-height: 1.2;
         }
 
-        /* Footer: bloccato in fondo */
         .black-footer {
             background: #000;
             color: #fff;
@@ -99,30 +105,24 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: auto; /* Questa è la chiave per tenerlo giù */
+            margin-top: auto;
             width: 100%;
         }
-
-        
     </style>
 </head>
 <body class="p-4 md:p-8">
 
     <div class="max-w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
         <div class="bg-slate-800 p-6 rounded-2xl shadow-2xl border border-slate-700">
-            <h1 class="text-white font-black italic text-xl mb-6">OUT GIORNATA PRO</h1>
-            
-            <textarea id="dataInput" class="w-full h-72 bg-slate-900 text-white p-3 rounded-lg text-[10px] mb-4 outline-none border border-slate-700 focus:border-blue-500" placeholder="Incolla qui..."></textarea>
-            
+            <h1 class="text-white font-black italic text-xl mb-6 uppercase">Out Giornata Pro</h1>
+            <textarea id="dataInput" class="w-full h-72 bg-slate-900 text-white p-3 rounded-lg text-[10px] mb-4 outline-none border border-slate-700" placeholder="Incolla colonne Excel..."></textarea>
             <input type="text" id="titolo" value="OUT GIORNATA 25" class="w-full bg-slate-900 text-white p-3 rounded-lg font-bold mb-6 border border-slate-700">
-            
             <button id="genBtn" class="w-full bg-blue-600 py-4 rounded-xl font-black text-white uppercase hover:bg-blue-500 transition-all mb-4">Genera Grafiche</button>
-            
             <div id="btnContainer" class="grid grid-cols-1 gap-2"></div>
         </div>
 
         <div class="lg:col-span-3">
-            <h2 class="text-slate-500 font-bold uppercase text-xs mb-4 tracking-widest">Anteprime Veloci</h2>
+            <h2 class="text-slate-500 font-bold uppercase text-xs mb-4 tracking-widest">Anteprime</h2>
             <div id="previewArea" class="preview-grid"></div>
         </div>
     </div>
@@ -149,7 +149,9 @@
                 blocks += `
                 <div class="team-box">
                     <div class="team-bar" style="border-color:${color}">
-                        <img src="${LOGOS[team] || ''}" class="logo-img">
+                        <div class="logo-container">
+                            <img src="${LOGOS[team] || ''}" class="logo-img" crossorigin="anonymous">
+                        </div>
                         <span style="font-family:'Archivo Black'; font-size:30px; text-transform:uppercase;">${team}</span>
                     </div>
                     ${players.map(p => `<div class="player-txt">${p}</div>`).join('')}
@@ -204,7 +206,7 @@
                 const teams = Object.keys(groups[conf.k]).sort();
                 if (!teams.length) return;
 
-                const limit = 8;
+                const limit = 10;
                 for (let i = 0; i < teams.length; i += limit) {
                     const pNum = Math.floor(i/limit) + 1;
                     const totalP = Math.ceil(teams.length / limit);
@@ -223,8 +225,8 @@
                     prev.appendChild(pDiv);
 
                     const b = document.createElement('button');
-                    b.className = "w-full py-2 bg-slate-700 text-white rounded font-bold text-[10px] hover:bg-slate-600";
-                    b.innerText = `SCARICA ${conf.t} ${totalP > 1 ? pNum : ''}`;
+                    b.className = "w-full py-2 bg-slate-700 text-white rounded font-bold text-[10px] hover:bg-slate-600 uppercase";
+                    b.innerText = `Scarica ${conf.t} ${totalP > 1 ? pNum : ''}`;
                     b.onclick = () => download(id, `${conf.t}_${pNum}`);
                     btns.appendChild(b);
                 }
@@ -232,46 +234,42 @@
         };
 
         async function download(id, filename) {
-    const el = document.getElementById(id);
-    
-    // Porta l'elemento visibile
-    el.style.left = "0";
-    
-    // Aspetta che i font siano pronti
-    await document.fonts.ready;
+            const el = document.getElementById(id);
+            el.style.left = "0";
+            await document.fonts.ready;
 
-    html2canvas(el, {
-        scale: 2, 
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        // Rimuove ritardi nel rendering dei loghi
-        logging: false,
-        onclone: (clonedDoc) => {
-            // Usa .logo-img se è questa la classe che hai nell'HTML
-            const logos = clonedDoc.querySelectorAll('.logo-img');
-            logos.forEach(img => {
-                img.style.width = '70px';
-                img.style.height = '70px';
-                img.style.minWidth = '70px'; // Forza la larghezza minima
-                img.style.maxWidth = '70px'; // Forza la larghezza massima
-                img.style.objectFit = 'contain';
-                img.style.display = 'block';
+            html2canvas(el, {
+                scale: 2, 
+                useCORS: true,
+                backgroundColor: "#ffffff",
+                onclone: (clonedDoc) => {
+                    // FIX DEFINITIVO PROPORZIONI LOGHI
+                    const containers = clonedDoc.querySelectorAll('.logo-container');
+                    containers.forEach(c => {
+                        c.style.width = '70px';
+                        c.style.height = '70px';
+                        c.style.display = 'flex';
+                    });
+                    const imgs = clonedDoc.querySelectorAll('.logo-img');
+                    imgs.forEach(i => {
+                        i.style.width = 'auto'; 
+                        i.style.height = 'auto';
+                        i.style.maxWidth = '100%';
+                        i.style.maxHeight = '100%';
+                        i.style.objectFit = 'contain';
+                    });
+                }
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `${filename}.png`;
+                link.href = canvas.toDataURL("image/png", 1.0);
+                link.click();
+                el.style.left = "-9999px";
+            }).catch(err => {
+                console.error(err);
+                el.style.left = "-9999px";
             });
         }
-    }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = `${filename}.png`;
-        link.href = canvas.toDataURL("image/png", 1.0);
-        link.click();
-        
-        // Nascondi di nuovo
-        el.style.left = "-9999px";
-    }).catch(err => {
-        console.error("Errore nel download:", err);
-        el.style.left = "-9999px";
-    });
-}
-
     </script>
 </body>
 </html>
