@@ -71,10 +71,27 @@
             padding-bottom: 5px;
             margin-bottom: 10px;
         }
-        .logo-img { width: 65px; height: 65px; object-fit: contain; }
-        .player-txt { font-size: 28px; font-weight: 900; text-transform: uppercase; margin-bottom: 4px; }
+              .logo-img { 
+            width: 70px !important; 
+            height: 70px !important; 
+            /* Impedisce al logo di deformarsi */
+            object-fit: contain !important; 
+            object-position: center;
+            /* Evita che il contenitore fletta o schiacci l'immagine */
+            flex-shrink: 0;
+            display: block;
+        }
 
-        /* Footer */
+        .player-txt { 
+            font-size: 28px; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            margin-bottom: 4px;
+            /* Assicura che il testo non spinga via il logo */
+            line-height: 1.2;
+        }
+
+        /* Footer: bloccato in fondo */
         .black-footer {
             background: #000;
             color: #fff;
@@ -82,8 +99,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: auto;
+            margin-top: auto; /* Questa è la chiave per tenerlo giù */
+            width: 100%;
         }
+
+        
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -214,29 +234,28 @@
         async function download(id, filename) {
     const el = document.getElementById(id);
     
-    // Sposta l'elemento nel viewport per il rendering corretto
+    // Porta l'elemento visibile
     el.style.left = "0";
-    el.style.position = "relative";
-    el.style.zIndex = "100";
-
-    // Attendi che i font e le immagini siano pronti
+    
+    // Aspetta che i font siano pronti
     await document.fonts.ready;
 
-    // Fix per la qualità: cattura a scala 3 (Ultra HD)
     html2canvas(el, {
-        scale: 3,
+        scale: 2, 
         useCORS: true,
-        allowTaint: false,
         backgroundColor: "#ffffff",
-        imageTimeout: 0,
+        // Rimuove ritardi nel rendering dei loghi
         logging: false,
         onclone: (clonedDoc) => {
-            // Forza le proporzioni dei loghi nel clone
-            const logos = clonedDoc.querySelectorAll('.team-logo');
+            // Usa .logo-img se è questa la classe che hai nell'HTML
+            const logos = clonedDoc.querySelectorAll('.logo-img');
             logos.forEach(img => {
+                img.style.width = '70px';
+                img.style.height = '70px';
+                img.style.minWidth = '70px'; // Forza la larghezza minima
+                img.style.maxWidth = '70px'; // Forza la larghezza massima
                 img.style.objectFit = 'contain';
-                img.style.width = '75px';
-                img.style.height = '75px';
+                img.style.display = 'block';
             });
         }
     }).then(canvas => {
@@ -245,9 +264,11 @@
         link.href = canvas.toDataURL("image/png", 1.0);
         link.click();
         
-        // Ripristina lo stato nascosto
+        // Nascondi di nuovo
         el.style.left = "-9999px";
-        el.style.position = "absolute";
+    }).catch(err => {
+        console.error("Errore nel download:", err);
+        el.style.left = "-9999px";
     });
 }
 
