@@ -211,16 +211,46 @@
             });
         };
 
-        async function download(id, name) {
-            const el = document.getElementById(id);
-            el.style.left = "0";
-            const canvas = await html2canvas(el, { scale: 2, useCORS: true });
-            const link = document.createElement('a');
-            link.download = `${name}.png`;
-            link.href = canvas.toDataURL();
-            link.click();
-            el.style.left = "-9999px";
+        async function download(id, filename) {
+    const el = document.getElementById(id);
+    
+    // Sposta l'elemento nel viewport per il rendering corretto
+    el.style.left = "0";
+    el.style.position = "relative";
+    el.style.zIndex = "100";
+
+    // Attendi che i font e le immagini siano pronti
+    await document.fonts.ready;
+
+    // Fix per la qualità: cattura a scala 3 (Ultra HD)
+    html2canvas(el, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: "#ffffff",
+        imageTimeout: 0,
+        logging: false,
+        onclone: (clonedDoc) => {
+            // Forza le proporzioni dei loghi nel clone
+            const logos = clonedDoc.querySelectorAll('.team-logo');
+            logos.forEach(img => {
+                img.style.objectFit = 'contain';
+                img.style.width = '75px';
+                img.style.height = '75px';
+            });
         }
+    }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `${filename}.png`;
+        link.href = canvas.toDataURL("image/png", 1.0);
+        link.click();
+        
+        // Ripristina lo stato nascosto
+        el.style.left = "-9999px";
+        el.style.position = "absolute";
+    });
+}
+
     </script>
 </body>
 </html>
